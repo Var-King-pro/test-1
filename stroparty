@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereignty - 2D Fighting Game</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #0f1419 100%); overflow: hidden;">
+    
+    <!-- Game Container -->
+    <div id="gameContainer" style="width: 100vw; height: 100vh; position: relative;">
+        
+        <!-- Lobby Screen -->
+        <div id="lobbyScreen" style="width: 100%; height: 100%; position: absolute; display: flex; flex-direction: column;">
+            
+            <!-- Top Navigation Bar -->
+            <div style="height: 80px; background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(20,30,50,0.9) 50%, rgba(0,0,0,0.8) 100%); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; border-bottom: 2px solid #4a90e2;">
+                
+                <!-- Game Title -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #ffd700, #ffa500); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #8b0000; font-size: 20px;">⚔️</div>
+                    <h1 style="color: #ffd700; margin: 0; font-size: 24px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px;">SOVEREIGNTY</h1>
+                </div>
+                
+                <!-- Player Stats Center -->
+                <div style="display: flex; align-items: center; gap: 30px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #ffd700, #ffa500); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #8b0000;">💰</div>
+                        <span style="color: #ffd700; font-weight: bold; font-size: 18px;" id="playerCoins">5,000</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(45deg, #4a90e2, #357abd); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">⚔️</div>
+                        <span style="color: #4a90e2; font-weight: bold; font-size: 18px;" id="playerLevel">15</span>
+                    </div>
+                </div>
+                
+                <!-- Settings Button -->
+                <button style="background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); padding: 10px; border-radius: 50%; color: white; cursor: pointer; font-size: 18px; transition: all 0.3s ease;">
+                    ⚙️
+                </button>
+            </div>
+            
+            <!-- Main Lobby Content -->
+            <div style="flex: 1; display: flex; padding: 20px; gap: 20px;">
+                
+                <!-- Left Side - Shop Section (Brawl Stars Style) -->
+                <div style="width: 200px; display: flex; flex-direction: column; gap: 15px;">
+                    <button id="openShopBtn" style="background: rgba(0,0,0,0.6); border-radius: 15px; padding: 20px; border: 2px solid rgba(74, 144, 226, 0.3); text-align: center; cursor: pointer;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(45deg, #ff6b35, #f7931e); border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 25px; color: white;">🛒</div>
+                        <h3 style="color: #ffd700; margin: 0 0 4px 0; font-size: 16px; font-weight: bold;">SHOP</h3>
+                        <p style="color: white; margin: 0; font-size: 12px; opacity: 0.9;">Tap to open</p>
+                    </button>
+                    
+                    <!-- Fighters entry (button) -->
+                    <button id="openFightersBtn" style="background: rgba(0,0,0,0.6); border-radius: 15px; padding: 16px; border: 2px solid rgba(74, 144, 226, 0.3); cursor: pointer; display: flex; align-items: center; gap: 10px; color: white;">
+                        <div style="width: 46px; height: 46px; background: linear-gradient(45deg, #4a90e2, #357abd); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px;">⚔️</div>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 700; color: #ffd700;">Fighters</div>
+                            <div style="font-size: 12px; opacity: 0.8;">Tap to view</div>
+                        </div>
+                    </button>
+                </div>
+                
+                <!-- Center - Empty Panel -->
+                <div style="flex: 1; background: rgba(0,0,0,0.6); border-radius: 20px; padding: 25px; border: 2px solid rgba(74, 144, 226, 0.3);"></div>
+                
+                <!-- Right Side - Game Mode & Ready -->
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 20px;">
+                    
+                    <!-- Game Mode Selection -->
+                    <div style="background: rgba(0,0,0,0.6); border-radius: 20px; padding: 25px; border: 2px solid rgba(74, 144, 226, 0.3);">
+                        <h2 style="color: #4a90e2; text-align: center; margin-bottom: 25px; font-size: 24px; text-transform: uppercase; letter-spacing: 2px;">Select Battle Mode</h2>
+                        
+                        <div id="modeGrid" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+                            <button id="chooseGameModeBtn" style="background: linear-gradient(135deg, #4a90e2, #357abd); padding: 30px; border-radius: 15px; text-align: center; cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease; position: relative; overflow: hidden;">
+                                <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: white;">🎮</div>
+                                <h3 style="color: white; margin: 0 0 15px 0; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">Choose a Game Mode</h3>
+                                <p style="color: #ffd700; margin: 0; font-size: 16px; font-weight: 500;">Click to select your battle mode</p>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Ready Section -->
+                    <div style="background: rgba(0,0,0,0.6); border-radius: 20px; padding: 25px; border: 2px solid rgba(74, 144, 226, 0.3); text-align: center;">
+                        <h2 style="color: #4a90e2; margin-bottom: 20px; font-size: 24px; text-transform: uppercase; letter-spacing: 2px;">Ready to Fight?</h2>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <p style="color: #ffd700; margin: 0 0 10px 0; font-size: 16px;">Selected Character: <span id="selectedCharDisplay" style="color: white; font-weight: bold;">None</span></p>
+                            <p style="color: #ffd700; margin: 0; font-size: 16px;">Game Mode: <span id="selectedModeDisplay" style="color: white; font-weight: bold;">None</span></p>
+                        </div>
+                        
+                        <button id="readyBtn" style="background: linear-gradient(45deg, #ff6b35, #f7931e); border: none; padding: 18px 50px; border-radius: 30px; font-size: 20px; font-weight: bold; color: white; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4); text-transform: uppercase; letter-spacing: 1px; position: relative; overflow: hidden;">
+                            <span style="position: relative; z-index: 2;">READY TO FIGHT!</span>
+                            <div style="position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.5s ease;"></div>
+                        </button>
+                        
+                        <p style="color: #888; margin-top: 15px; font-size: 14px;">Click ready when you're prepared to enter the battlefield</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Shop Screen -->
+        <div id="shopScreen" style="width: 100%; height: 100%; position: absolute; display: none; background: linear-gradient(135deg, #0f1419, #1a2332); z-index: 20;">
+            <div style="padding: 20px;">
+                <button id="backToLobby" style="background: #ff6347; border: none; padding: 12px 24px; border-radius: 25px; color: white; cursor: pointer; margin-bottom: 20px; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+                    ← Back to Lobby
+                </button>
+                
+                <h1 style="color: #ffd700; text-align: center; margin-bottom: 30px; font-size: 36px; text-transform: uppercase; letter-spacing: 3px;">SHOP</h1>
+                
+                <div style="background: rgba(0,0,0,0.7); padding: 24px; border-radius: 20px; border: 2px solid rgba(74, 144, 226, 0.3); max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+                    <!-- Crates section -->
+                    <div>
+                        <h2 style="color: #4a90e2; margin: 0 0 16px 0; font-size: 22px; text-transform: uppercase; letter-spacing: 2px; text-align: center;">Crates</h2>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                            <div class="shop-crate" data-kind="crate" data-tier="normal" style="background: linear-gradient(135deg, #a8b0bd, #c7cfd9); padding: 20px; border-radius: 15px; text-align: center; border: 3px solid transparent; transition: all 0.3s ease;">
+                                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.25); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: white;">📦</div>
+                                <h3 style="color: white; margin: 0 0 6px 0;">Normal</h3>
+                                <p style="color: #ffd700; margin: 0 0 10px 0; font-weight: 700;">500 coins</p>
+                                <button class="open-crate-btn" data-kind="crate" data-tier="normal" data-price="500" style="background: #ffd700; color: #8b0000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;">Open</button>
+                            </div>
+                            <div class="shop-crate" data-kind="crate" data-tier="lucky" style="background: linear-gradient(135deg, #22c55e, #16a34a); padding: 20px; border-radius: 15px; text-align: center; border: 3px solid transparent; transition: all 0.3s ease;">
+                                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.25); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: white;">📦</div>
+                                <h3 style="color: white; margin: 0 0 6px 0;">Lucky</h3>
+                                <p style="color: #ffd700; margin: 0 0 10px 0; font-weight: 700;">1000 coins</p>
+                                <button class="open-crate-btn" data-kind="crate" data-tier="lucky" data-price="1000" style="background: #ffd700; color: #8b0000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;">Open</button>
+                            </div>
+                            <div class="shop-crate" data-kind="crate" data-tier="godly" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa); padding: 20px; border-radius: 15px; text-align: center; border: 3px solid transparent; transition: all 0.3s ease;">
+                                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.25); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: white;">📦</div>
+                                <h3 style="color: white; margin: 0 0 6px 0;">Godly</h3>
+                                <p style="color: #ffd700; margin: 0 0 10px 0; font-weight: 700;">1500 coins</p>
+                                <button class="open-crate-btn" data-kind="crate" data-tier="godly" data-price="1500" style="background: #ffd700; color: #8b0000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;">Open</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Skin Crates section -->
+                    <div>
+                        <h2 style="color: #4a90e2; margin: 0 0 16px 0; font-size: 22px; text-transform: uppercase; letter-spacing: 2px; text-align: center;">Skin Crates</h2>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                            <div class="shop-crate" data-kind="skin" data-tier="normal" style="background: linear-gradient(135deg, #a8b0bd, #c7cfd9); padding: 20px; border-radius: 15px; text-align: center; border: 3px solid transparent; transition: all 0.3s ease;">
+                                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.25); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: white;">🎁</div>
+                                <h3 style="color: white; margin: 0 0 6px 0;">Normal</h3>
+                                <p style="color: #ffd700; margin: 0 0 10px 0; font-weight: 700;">1000 coins</p>
+                                <button class="open-crate-btn" data-kind="skin" data-tier="normal" data-price="1000" style="background: #ffd700; color: #8b0000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;">Open</button>
+                            </div>
+                            <div class="shop-crate" data-kind="skin" data-tier="lucky" style="background: linear-gradient(135deg, #22c55e, #16a34a); padding: 20px; border-radius: 15px; text-align: center; border: 3px solid transparent; transition: all 0.3s ease;">
+                                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.25); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: white;">🎁</div>
+                                <h3 style="color: white; margin: 0 0 6px 0;">Lucky</h3>
+                                <p style="color: #ffd700; margin: 0 0 10px 0; font-weight: 700;">1500 coins</p>
+                                <button class="open-crate-btn" data-kind="skin" data-tier="lucky" data-price="1500" style="background: #ffd700; color: #8b0000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;">Open</button>
+                            </div>
+                            <div class="shop-crate" data-kind="skin" data-tier="godly" style="background: linear-gradient(135deg, #8b5cf6, #a78bfa); padding: 20px; border-radius: 15px; text-align: center; border: 3px solid transparent; transition: all 0.3s ease;">
+                                <div style="width: 70px; height: 70px; background: rgba(255,255,255,0.25); border-radius: 12px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; color: white;">🎁</div>
+                                <h3 style="color: white; margin: 0 0 6px 0;">Godly</h3>
+                                <p style="color: #ffd700; margin: 0 0 10px 0; font-weight: 700;">2000 coins</p>
+                                <button class="open-crate-btn" data-kind="skin" data-tier="godly" data-price="2000" style="background: #ffd700; color: #8b0000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;">Open</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Mode Selection Screen -->
+        <div id="gameModeScreen" style="width: 100%; height: 100%; position: absolute; display: none; background: linear-gradient(135deg, #0f1419, #1a2332); z-index: 25;">
+            <div style="padding: 20px;">
+                <button id="backToLobbyFromMode" style="background: #ff6347; border: none; padding: 12px 24px; border-radius: 25px; color: white; cursor: pointer; margin-bottom: 20px; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+                    ← Back to Lobby
+                </button>
+                
+                <h1 style="color: #ffd700; text-align: center; margin-bottom: 30px; font-size: 36px; text-transform: uppercase; letter-spacing: 3px;">SELECT GAME MODE</h1>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; max-width: 900px; margin: 0 auto;">
+                    <div class="game-mode-option" data-mode="1v1" style="background: linear-gradient(135deg, #ff6b35, #f7931e); padding: 30px; border-radius: 20px; text-align: center; cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease; position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #ffd700, #ffa500); transform: scaleX(0); transition: transform 0.3s ease;"></div>
+                        <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: white;">⚔️</div>
+                        <h3 style="color: white; margin: 0 0 15px 0; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">1v1 Duel</h3>
+                        <p style="color: #ffd700; margin: 0 0 20px 0; font-size: 16px; font-weight: 500;">One-on-one combat</p>
+                        <div style="padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 15px; color: white; font-size: 14px;">
+                            Players: 2 • Solo Battle
+                        </div>
+                    </div>
+                    
+                    <div class="game-mode-option" data-mode="2v2" style="background: linear-gradient(135deg, #4a90e2, #357abd); padding: 30px; border-radius: 20px; text-align: center; cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease; position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #ffd700, #ffa500); transform: scaleX(0); transition: transform 0.3s ease;"></div>
+                        <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: white;">👥</div>
+                        <h3 style="color: white; margin: 0 0 15px 0; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">2v2 Team Battle</h3>
+                        <p style="color: #ffd700; margin: 0 0 20px 0; font-size: 16px; font-weight: 500;">Team-based combat</p>
+                        <div style="padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 15px; color: white; font-size: 14px;">
+                            Players: 4 • Team Battle
+                        </div>
+                    </div>
+                    
+                    <div class="game-mode-option" data-mode="3v3" style="background: linear-gradient(135deg, #9370db, #8a2be2); padding: 30px; border-radius: 20px; text-align: center; cursor: pointer; border: 3px solid transparent; transition: all 0.3s ease; position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #ffd700, #ffa500); transform: scaleX(0); transition: transform 0.3s ease;"></div>
+                        <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 20px; display: flex: align-items: center; justify-content: center; font-size: 40px; color: white;">👥👥</div>
+                        <h3 style="color: white; margin: 0 0 15px 0; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">3v3 Squad Battle</h3>
+                        <p style="color: #ffd700; margin: 0 0 20px 0; font-size: 16px; font-weight: 500;">Large team combat</p>
+                        <div style="padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 15px; color: white; font-size: 14px;">
+                            Players: 6 • Squad Battle
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Fighters Screen -->
+        <div id="fightersScreen" style="width: 100%; height: 100%; position: absolute; display: none; background: linear-gradient(135deg, #0f1419, #1a2332); z-index: 25;">
+            <div style="padding: 20px;">
+                <button id="backToLobbyFromFighters" style="background: #ff6347; border: none; padding: 12px 24px; border-radius: 25px; color: white; cursor: pointer; margin-bottom: 20px; font-weight: bold; display: flex; align-items: center; gap: 8px;">
+                    ← Back to Lobby
+                </button>
+                
+                <h1 style="color: #ffd700; text-align: center; margin-bottom: 30px; font-size: 36px; text-transform: uppercase; letter-spacing: 3px;">Fighters</h1>
+                
+                <div style="background: rgba(0,0,0,0.7); padding: 40px; border-radius: 20px; border: 2px solid rgba(74, 144, 226, 0.3); text-align: center; max-width: 900px; margin: 0 auto;">
+                    <div style="width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 60px; color: #4a90e2;">⚔️</div>
+                    <h2 style="color: #4a90e2; margin-bottom: 10px; font-size: 28px;">Coming Soon</h2>
+                    <p style="color: #ffd700; margin: 0; font-size: 18px; font-weight: 500;">Fighters will be defined here later</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .fighter-card:hover {
+            transform: translateY(-2px);
+            border-color: #ffd700 !important;
+            box-shadow: 0 6px 18px rgba(255, 215, 0, 0.25);
+        }
+        
+        #readyBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.6);
+        }
+        
+        #readyBtn:hover > div:last-child {
+            left: 100%;
+        }
+        
+        /* Shop button styles removed */
+        
+        /* Buy button styles will be added later */
+        
+        .game-mode-option:hover {
+            transform: translateY(-5px);
+            border-color: #ffd700 !important;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+        
+        .game-mode-option:hover > div:first-child {
+            transform: scaleX(1) !important;
+        }
+        
+        .game-mode-option.selected {
+            border-color: #ffd700 !important;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+        
+        .game-mode-option.selected > div:first-child {
+            transform: scaleX(1) !important;
+        }
+        
+        #chooseGameModeBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.6);
+        }
+        
+        /* Animation for floating elements */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .shop-crate:hover {
+            transform: translateY(-3px);
+            border-color: #ffd700 !important;
+            box-shadow: 0 10px 28px rgba(255, 215, 0, 0.25);
+        }
+    </style>
+
+    <script>
+        // Game State
+        let gameState = {
+            selectedCharacter: null,
+            selectedMode: null,
+            playerCoins: 500,
+            playerLevel: 15,
+            unlockedCharacters: [],
+            currentScreen: 'lobby'
+        };
+
+        // Crate data placeholder
+        const characters = {};
+
+        // Game Modes
+        const gameModes = {
+            '1v1': { name: '1v1 Duel', description: 'One-on-one combat' },
+            '2v2': { name: '2v2 Team Battle', description: 'Team-based combat' },
+            '3v3': { name: '3v3 Squad Battle', description: 'Large team combat' }
+        };
+
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGame();
+        });
+
+        function initializeGame() {
+            // Open Shop
+            document.getElementById('openShopBtn').addEventListener('click', function() {
+                showShop();
+            });
+            // Open Fighters screen
+            document.getElementById('openFightersBtn').addEventListener('click', function() {
+                showFighters();
+            });
+
+            // Game mode button
+            document.getElementById('chooseGameModeBtn').addEventListener('click', function() {
+                showGameModeSelection();
+            });
+            
+            // Game mode selection
+            document.querySelectorAll('.game-mode-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove previous selection
+                    document.querySelectorAll('.game-mode-option').forEach(o => {
+                        o.classList.remove('selected');
+                        o.style.border = '3px solid transparent';
+                    });
+                    
+                    // Select new mode
+                    this.classList.add('selected');
+                    this.style.border = '3px solid #ffd700';
+                    gameState.selectedMode = this.dataset.mode;
+                    
+                    // Update display and go back to lobby
+                    document.getElementById('selectedModeDisplay').textContent = gameModes[this.dataset.mode].name;
+                    showLobby();
+                    
+                    console.log('Selected mode:', gameState.selectedMode);
+                });
+            });
+
+            document.getElementById('readyBtn').addEventListener('click', function() {
+                if (gameState.selectedMode) {
+                    startGame();
+                } else {
+                    alert('Please select a game mode!');
+                }
+            });
+
+            // Shop functionality will be added later
+            
+            // Back to lobby from game mode selection
+            document.getElementById('backToLobbyFromMode').addEventListener('click', function() {
+                showLobby();
+            });
+
+            // Back to lobby from fighters
+            document.getElementById('backToLobbyFromFighters').addEventListener('click', function() {
+                showLobby();
+            });
+
+            // Back to lobby from shop
+            document.getElementById('backToLobby').addEventListener('click', function() {
+                showLobby();
+            });
+
+            // Shop functionality will be added later
+
+            // Update display
+            updateDisplay();
+            
+            // Shop purchase buttons
+            document.querySelectorAll('.open-crate-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const price = parseInt(this.getAttribute('data-price')) || 0;
+                    const kind = this.getAttribute('data-kind');
+                    const tier = this.getAttribute('data-tier');
+                    if (gameState.playerCoins >= price) {
+                        gameState.playerCoins -= price;
+                        updateDisplay();
+                        alert('Opened ' + (kind === 'skin' ? 'Skin Crate' : 'Crate') + ' (' + tier + ')!');
+                    } else {
+                        alert('Not enough coins!');
+                    }
+                });
+            });
+        }
+
+        function startGame() {
+            console.log('Starting game in', gameState.selectedMode, 'mode');
+            showGame();
+        }
+
+        // Shop functionality will be added later
+
+        function showLobby() {
+            document.getElementById('gameModeScreen').style.display = 'none';
+            document.getElementById('fightersScreen').style.display = 'none';
+            document.getElementById('shopScreen').style.display = 'none';
+            document.getElementById('lobbyScreen').style.display = 'flex';
+            gameState.currentScreen = 'lobby';
+        }
+        
+        function showGameModeSelection() {
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('gameModeScreen').style.display = 'block';
+            gameState.currentScreen = 'gameMode';
+        }
+
+        function showFighters() {
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('fightersScreen').style.display = 'block';
+            gameState.currentScreen = 'fighters';
+        }
+
+        function showShop() {
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('shopScreen').style.display = 'block';
+            gameState.currentScreen = 'shop';
+        }
+
+        function purchaseItem(item, price) {
+            // Shop functionality will be added later
+            alert('Shop functionality coming soon!');
+        }
+
+        function openCrate(crateType) {
+            // Crate functionality will be added later
+            alert('Crate functionality coming soon!');
+        }
+
+        function updateDisplay() {
+            document.getElementById('playerCoins').textContent = gameState.playerCoins.toLocaleString();
+            document.getElementById('playerLevel').textContent = gameState.playerLevel;
+        }
+
+        // ================= In-Game (1v1) =================
+        function showGame() {
+            if (!document.getElementById('gameScreen')) {
+                const container = document.getElementById('gameContainer');
+                const gameDiv = document.createElement('div');
+                gameDiv.id = 'gameScreen';
+                gameDiv.style.cssText = 'width:100%;height:100%;position:absolute;display:block;background:linear-gradient(180deg,#87ceeb 0%, #bfe9ff 40%, #7cc9a3 40%, #7cc9a3 100%);z-index:30;';
+                gameDiv.innerHTML = `
+                    <canvas id="gameCanvas" style="display:block;margin:0 auto;border:2px solid #ffd700;background:transparent;"></canvas>
+                    <button id="backToLobbyFromGame" style="position:absolute;top:16px;left:16px;background:#ff6347;border:none;padding:10px 16px;border-radius:10px;color:#fff;cursor:pointer;font-weight:bold;">← Lobby</button>
+                    <div id="hud" style="position:absolute;top:10px;right:16px;color:#fff;background:rgba(0,0,0,0.35);padding:10px 12px;border-radius:10px;font-family:Segoe UI,Arial,sans-serif;">
+                        <div id="hudPlayer">HP: 0 | Kills: 0</div>
+                        <div id="hudAmmo" style="margin-top:6px;">Ammo: ●●●</div>
+                        <div id="hudCooldowns" style="margin-top:6px;font-size:12px;opacity:0.9;">E: 0s | Q: 0s | Space: ready | R: need 15k</div>
+                    </div>
+                `;
+                container.appendChild(gameDiv);
+                document.getElementById('backToLobbyFromGame').addEventListener('click', () => {
+                    cancelAnimationFrame(_rafId);
+                    showLobby();
+                    gameDiv.remove();
+                });
+            }
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('gameModeScreen').style.display = 'none';
+            document.getElementById('fightersScreen').style.display = 'none';
+            document.getElementById('shopScreen').style.display = 'none';
+            initGame();
+        }
+
+        // Basic 2D platform arena + Minigun Max mechanics
+        let _rafId = 0;
+        function initGame() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 960; canvas.height = 540;
+
+            // Arena layout
+            const groundY = 420; // ground line
+            const platforms = [
+                {x: 180, y: 320, w: 160, h: 12},
+                {x: 620, y: 280, w: 180, h: 12},
+            ];
+
+            // Input
+            const keys = {};
+            window.onkeydown = (e) => { keys[e.key.toLowerCase()] = true; };
+            window.onkeyup = (e) => { keys[e.key.toLowerCase()] = false; };
+
+            // Utils
+            function rectsOverlap(a,b){return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y;}
+            function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+
+            // Character blueprint: Minigun Max
+            function createMax(x, isAI=false){
+                return {
+                    name: 'Minigun Max',
+                    color: isAI ? '#c0392b' : '#2563eb',
+                    x, y: groundY-80, w: 44, h: 80,
+                    vx: 0, vy: 0, facing: 1,
+                    baseSpeed: 2.4, speed: 2.4, onGround: true,
+                    hp: 40000, maxHp: 40000,
+                    kills: 0,
+                    // ammo (3 charges), 6s each to recharge
+                    ammo: 3, maxAmmo: 3, ammoCooldowns: [], ammoRechargeMs: 6000,
+                    firing: false, fireUntil: 0, fireProjectilesLeft: 0,
+                    // cooldowns (ms)
+                    m1SpoolMs: 3000, m1Projectiles: 50, m1Damage: 500,
+                    qCdMs: 15000, qReadyAt: 0, qDamage: 5000,
+                    superNeed: 10000, superCharge: 0, superActiveUntil: 0, superDurationMs: 1200,
+                    superDamage: 1000,
+                    awakenNeed: 15000, awakenCharge: 0, awakenActiveUntil: 0, awakenDurationMs: 10000,
+                    awakenSpeedMult: 1.3, awakenDmgMult: 1.2, awakenDmgReduce: 0.3, awakenCdMult: 1/1.5,
+                    isAI,
+                };
+            }
+
+            const player = createMax(160, false);
+            const enemy  = createMax(760, true);
+
+            const projectiles = []; // {x,y,vx,vy,damage,owner}
+            const beams = [];       // {x,y,w,h,duration,damage,owner,t}
+
+            const nowMs = () => performance.now();
+
+            function tryM1(ch) {
+                if (ch.firing) return;
+                if (ch.ammo <= 0) return;
+                ch.ammo -= 1;
+                ch.ammoCooldowns.push(nowMs() + ch.ammoRechargeMs * cdMult(ch));
+                ch.firing = true;
+                ch.fireUntil = nowMs() + ch.m1SpoolMs;
+                ch.fireProjectilesLeft = ch.m1Projectiles;
+            }
+
+            function tryQ(ch) {
+                if (nowMs() < ch.qReadyAt) return;
+                ch.qReadyAt = nowMs() + ch.qCdMs * cdMult(ch);
+                // Beam straight line
+                const bw = 180, bh = 12;
+                const bx = ch.facing > 0 ? ch.x + ch.w : ch.x - bw;
+                const by = ch.y + ch.h*0.5 - bh/2;
+                beams.push({x:bx, y:by, w:bw, h:bh, duration:300, damage: scaledDmg(ch, ch.qDamage), owner:ch, t: nowMs()+300});
+            }
+
+            function trySuper(ch){
+                if (ch.superCharge < ch.superNeed) return;
+                ch.superCharge = 0;
+                ch.superActiveUntil = nowMs() + ch.superDurationMs;
+                // Burst of bullets over 1200ms
+                ch.firing = true;
+                ch.fireUntil = nowMs() + ch.superDurationMs;
+                ch.fireProjectilesLeft = 40; // condensed
+            }
+
+            function tryAwaken(ch){
+                if (ch.awakenCharge < ch.awakenNeed) return;
+                ch.awakenCharge = 0;
+                ch.awakenActiveUntil = nowMs() + ch.awakenDurationMs;
+            }
+
+            function cdMult(ch){ return (nowMs() < ch.awakenActiveUntil) ? ch.awakenCdMult : 1; }
+            function scaledDmg(ch, base){ return Math.round(base * ((nowMs() < ch.awakenActiveUntil) ? ch.awakenDmgMult : 1)); }
+            function incomingDmgMult(ch){ return (nowMs() < ch.awakenActiveUntil) ? (1 - ch.awakenDmgReduce) : 1; }
+
+            function spawnBullet(ch){
+                const speed = 6;
+                const angle = (Math.random()*0.2 - 0.1); // slight spread
+                const vx = Math.cos(angle) * speed * ch.facing;
+                const vy = Math.sin(angle) * speed * 0.3;
+                const x = ch.facing>0 ? ch.x + ch.w : ch.x - 6;
+                const y = ch.y + ch.h*0.5;
+                const dmg = (nowMs() < ch.superActiveUntil) ? scaledDmg(ch, ch.superDamage) : scaledDmg(ch, ch.m1Damage);
+                projectiles.push({x,y,vx,vy,damage:dmg,owner:ch});
+            }
+
+            // HUD updates
+            function updateHud(){
+                const hudP = document.getElementById('hudPlayer');
+                const hudA = document.getElementById('hudAmmo');
+                const hudC = document.getElementById('hudCooldowns');
+                const ammoDots = '●'.repeat(player.ammo) + '○'.repeat(player.maxAmmo - player.ammo);
+                const eLeft = player.firing ? Math.ceil((player.fireUntil - nowMs())/100)/10 : 0;
+                const qLeft = Math.max(0, Math.ceil((player.qReadyAt - nowMs())/100)/10);
+                const superNeed = Math.max(0, player.superNeed - player.superCharge);
+                const awakenNeed = Math.max(0, player.awakenNeed - player.awakenCharge);
+                hudP.textContent = `HP: ${Math.max(0,Math.round(player.hp))} | Kills: ${player.kills}`;
+                hudA.textContent = `Ammo: ${ammoDots}`;
+                hudC.textContent = `E: ${eLeft>0?eLeft+'s':'ready'} | Q: ${qLeft>0?qLeft+'s':'ready'} | Space: need ${superNeed} | R: need ${awakenNeed}`;
+            }
+
+            // AI simple behavior
+            function aiStep(ch, target){
+                if (!ch.isAI) return;
+                ch.facing = (target.x > ch.x) ? 1 : -1;
+                // move towards player
+                const desired = (target.x > ch.x) ? 1 : -1;
+                ch.vx += desired * 0.4;
+                ch.vx = clamp(ch.vx, -ch.speed, ch.speed);
+                if (Math.random()<0.01) tryQ(ch);
+                if (Math.random()<0.02) tryM1(ch);
+                if (ch.superCharge >= ch.superNeed && Math.random()<0.01) trySuper(ch);
+                if (ch.awakenCharge >= ch.awakenNeed && Math.random()<0.005) tryAwaken(ch);
+            }
+
+            // Physics & combat loop
+            function step(){
+                // Input handling (A/D left/right, W jump, E m1, Q special, Space super, R awaken)
+                player.facing = keys['a'] ? -1 : (keys['d'] ? 1 : player.facing);
+                if (keys['a']) { player.vx = clamp(player.vx-0.6, -player.speed, player.speed); }
+                if (keys['d']) { player.vx = clamp(player.vx+0.6, -player.speed, player.speed); }
+                if (keys['w'] && player.onGround) { player.vy = -8; player.onGround=false; }
+                if (keys['e']) { tryM1(player); }
+                if (keys['q']) { tryQ(player); }
+                if (keys[' ']) { trySuper(player); }
+                if (keys['r']) { tryAwaken(player); }
+
+                // Speed buffs from awakening
+                player.speed = player.baseSpeed * ((nowMs()<player.awakenActiveUntil)?player.awakenSpeedMult:1);
+                enemy.speed  = enemy.baseSpeed  * ((nowMs()<enemy.awakenActiveUntil)?enemy.awakenSpeedMult:1);
+
+                // Ammo recharge
+                [player, enemy].forEach(ch=>{
+                    ch.ammoCooldowns = ch.ammoCooldowns.filter(t=>{
+                        if (nowMs()>=t){ ch.ammo = Math.min(ch.maxAmmo, ch.ammo+1); return false; }
+                        return true;
+                    });
+                });
+
+                // Firing projectiles
+                [player, enemy].forEach(ch=>{
+                    if (ch.firing){
+                        if (nowMs() >= ch.fireUntil){ ch.firing=false; }
+                        else if (ch.fireProjectilesLeft>0){
+                            // rate
+                            if (!ch._lastShot || nowMs()-ch._lastShot > 60){
+                                spawnBullet(ch);
+                                ch.fireProjectilesLeft--; ch._lastShot = nowMs();
+                                // slower while firing
+                                ch.vx *= 0.9;
+                            }
+                        }
+                    }
+                });
+
+                aiStep(enemy, player);
+
+                // gravity
+                [player, enemy].forEach(ch=>{ ch.vy += 0.5; ch.vy = Math.min(ch.vy, 10); });
+
+                // move & collide with ground/platforms
+                [player, enemy].forEach(ch=>{
+                    ch.x += ch.vx; ch.y += ch.vy; ch.vx *= 0.85;
+                    // platforms
+                    ch.onGround = false;
+                    // ground
+                    if (ch.y+ch.h >= groundY){ ch.y = groundY - ch.h; ch.vy = 0; ch.onGround = true; }
+                    // simple platform from top
+                    platforms.forEach(p=>{
+                        if (rectsOverlap({x:ch.x,y:ch.y,w:ch.w,h:ch.h},{x:p.x,y:p.y,w:p.w,h:p.h}) && ch.vy>=0){
+                            ch.y = p.y - ch.h; ch.vy = 0; ch.onGround = true;
+                        }
+                    });
+                    // bounds
+                    ch.x = clamp(ch.x, 0, canvas.width - ch.w);
+                });
+
+                // projectiles move & collide
+                for (let i=projectiles.length-1;i>=0;i--){
+                    const b=projectiles[i]; b.x += b.vx; b.y += b.vy;
+                    // hit ground? remove
+                    if (b.y>groundY || b.x<-10 || b.x>canvas.width+10){ projectiles.splice(i,1); continue; }
+                    const target = (b.owner===player)?enemy:player;
+                    if (rectsOverlap({x:b.x,y:b.y,w:6,h:4},{x:target.x,y:target.y,w:target.w,h:target.h})){
+                        const dmg = b.damage * incomingDmgMult(target);
+                        target.hp -= dmg;
+                        if (b.owner===player){ player.superCharge += dmg; player.awakenCharge += dmg; }
+                        else{ enemy.superCharge += dmg; enemy.awakenCharge += dmg; }
+                        projectiles.splice(i,1);
+                    }
+                }
+
+                // beams collide (instant)
+                for (let i=beams.length-1;i>=0;i--){
+                    const beam = beams[i];
+                    const target = (beam.owner===player)?enemy:player;
+                    if (rectsOverlap(beam,{x:target.x,y:target.y,w:target.w,h:target.h})){
+                        const dmg = beam.damage * incomingDmgMult(target);
+                        target.hp -= dmg;
+                        if (beam.owner===player){ player.superCharge += dmg; player.awakenCharge += dmg; }
+                        else{ enemy.superCharge += dmg; enemy.awakenCharge += dmg; }
+                    }
+                    if (nowMs()>=beam.t){ beams.splice(i,1); }
+                }
+
+                // deaths / respawn / kills to win
+                function checkDeath(attacker, victim){
+                    if (victim.hp<=0){
+                        attacker.kills += 1;
+                        // win at 5 kills
+                        if (attacker.kills>=5){
+                            alert((attacker===player?'Player':'AI')+' wins!');
+                            cancelAnimationFrame(_rafId);
+                            showLobby();
+                            document.getElementById('gameScreen').remove();
+                            return true;
+                        }
+                        // respawn
+                        Object.assign(victim, createMax(victim===player?160:760, victim===enemy));
+                    }
+                    return false;
+                }
+                if (checkDeath(player, enemy)) return; if (checkDeath(enemy, player)) return;
+
+                // draw
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                // background already via div; draw arena decorations
+                // ground line
+                ctx.fillStyle = '#5fa87b'; ctx.fillRect(0, groundY, canvas.width, canvas.height-groundY);
+                // platforms
+                ctx.fillStyle = '#3b6b9a'; platforms.forEach(p=> ctx.fillRect(p.x,p.y,p.w,p.h));
+
+                // draw characters (simple body with improved face)
+                function drawMax(ch){
+                    // body
+                    ctx.fillStyle = ch.color; ctx.fillRect(ch.x, ch.y, ch.w, ch.h);
+                    // head
+                    const hx = ch.x + ch.w/2, hy = ch.y - 14; const r=14;
+                    ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI*2); ctx.fillStyle = '#ffe0bd'; ctx.fill();
+                    // eyes
+                    ctx.fillStyle = '#222';
+                    ctx.beginPath(); ctx.arc(hx-5, hy-3, 2.5, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(hx+5, hy-3, 2.5, 0, Math.PI*2); ctx.fill();
+                    // smile
+                    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(hx, hy+4, 6, 0, Math.PI); ctx.stroke();
+                    // minigun barrel
+                    ctx.fillStyle = '#555';
+                    const gx = ch.facing>0 ? ch.x+ch.w : ch.x-18; const gy = ch.y+26;
+                    ctx.fillRect(gx, gy, 18*ch.facing, 6);
+                }
+                drawMax(player); drawMax(enemy);
+
+                // projectiles
+                ctx.fillStyle = '#222'; projectiles.forEach(b=> ctx.fillRect(b.x, b.y, 6, 4));
+                // beams
+                ctx.fillStyle = 'rgba(255,255,0,0.6)'; beams.forEach(beam=> ctx.fillRect(beam.x,beam.y,beam.w,beam.h));
+
+                updateHud();
+                _rafId = requestAnimationFrame(step);
+            }
+            _rafId = requestAnimationFrame(step);
+        }
+    </script>
+</body>
+</html> 
